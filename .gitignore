@@ -1,0 +1,12 @@
+# 認証情報
+.env
+
+# 個人情報を含むファイル（申込者のCSV、ログ、バックアップ）
+*.csv
+!*.sample.csv
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
