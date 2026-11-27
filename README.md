@@ -40,6 +40,15 @@
 
 `.env` の `SF_DOMAIN=test` にして、Sandbox のユーザー名・パスワードを入れれば、本番に影響せずに、試せます。
 
-## 今後の注意：Salesforce の認証方式
+## Salesforce への接続方法（`sf_auth.py`）
 
-このスクリプトは、ユーザー名とパスワードで、Salesforce にログインしています（SOAP API の `login()`）。Salesforce は、この方式を、**Summer '27 リリースで廃止する**と案内しています。OAuth（External Client App）への移行が必要になります。自動実行（クラウドでの定期実行）を作るときに、あわせて、移行します。
+`.env` の内容で、自動的に切り替わります。
+
+| `.env` の状態 | 接続方法 |
+|---|---|
+| `SF_CONSUMER_KEY` がある | **OAuth（クライアント資格情報フロー）**。`SF_CONSUMER_SECRET` と `SF_MY_DOMAIN` も必要 |
+| `SF_CONSUMER_KEY` がない | ユーザー名とパスワード（`SF_USERNAME` / `SF_PASSWORD`）。従来の方法 |
+
+- ユーザー名とパスワードでのログイン（SOAP API の `login()`）は、Salesforce が **Summer '27 リリースで廃止する**と案内しています。OAuth への移行が必要です。
+- OAuth の準備（Salesforce の管理者）: 設定 → 外部クライアントアプリ マネージャー → 新規。OAuth を有効にして、スコープに `api` を選び、「クライアント資格情報フロー」を有効にします。**ポリシー（Policies）タブでも**、同じフローを有効にして、実行ユーザー（Run As）を指定します。設定の「Consumer Key and Secret」から、キーとシークレットを控えて、`.env` に入れます。
+- **シークレットは、パスワードと同じ扱い**です。`.env` にだけ書き、GitHub やチャットには貼りません。

@@ -26,30 +26,20 @@ from pathlib import Path
 
 from simple_salesforce import Salesforce
 
+from sf_auth import connect as _connect_sf
+
 try:
     from dotenv import load_dotenv  # pip install python-dotenv（任意。入っていれば .env を読み込む）
     load_dotenv()
 except ImportError:
     pass
 
-def _require_env(name: str) -> str:
-    """必須の環境変数を読む。未設定なら、わかりやすいメッセージで止める。"""
-    value = os.environ.get(name)
-    if not value:
-        sys.exit(f"環境変数 {name} が設定されていません。.env ファイルを確認してください（.env.example を参考にします）。")
-    return value
-
-
 # ============================================================
 # ★ 設定項目（実行前に必ずご確認ください）
 # ============================================================
 
 # --- Salesforce 接続設定 ------------------------------------
-# ※ 認証情報は、コードに書かず、環境変数（.env ファイル）から読み込みます
-SF_USERNAME       = _require_env("SF_USERNAME")
-SF_PASSWORD       = _require_env("SF_PASSWORD")
-SF_SECURITY_TOKEN = os.environ.get("SF_SECURITY_TOKEN", "")   # MFA有効環境では空欄でOK
-SF_DOMAIN         = os.environ.get("SF_DOMAIN", "login")      # 本番: login / Sandbox: test
+# ※ 接続情報は、コードに書かず、環境変数（.env ファイル）から読み込みます（sf_auth.py）
 
 # --- ファイル設定 --------------------------------------------
 CSV_FILE_PATH  = "upload.csv"   # ← CSVのファイル名
@@ -145,12 +135,7 @@ def setup_logger(log_dir: str) -> logging.Logger:
 def connect_salesforce(logger: logging.Logger) -> Salesforce:
     logger.info("Salesforce に接続中...")
     try:
-        sf = Salesforce(
-            username=SF_USERNAME,
-            password=SF_PASSWORD,
-            security_token=SF_SECURITY_TOKEN,
-            domain=SF_DOMAIN,
-        )
+        sf = _connect_sf()
         logger.info(f"接続成功（インスタンス: {sf.sf_instance}）")
         return sf
     except Exception as e:
